@@ -94,7 +94,7 @@ https://github.com/user-attachments/assets/a620696a-b0b8-47b7-994d-a1af05d0aa76
 - **Vercel:** `widget.js`, `/embed`, `/api/chat`을 제공합니다. 배포에 포함된 `data/index.json`을 읽어 메모리에서 BM25와 벡터 검색을 결합합니다.
 - **NVIDIA API:** 질문과 글 조각의 임베딩을 만들고, 검색된 근거로 답변을 생성합니다.
 - **Upstash Redis:** IP별 요청 수와 전체 일일 요청 수, 기본 모델의 일시 제한 상태를 공유합니다. 블로그 본문과 대화 기록을 저장하는 용도는 아닙니다.
-- **GitHub Actions → develop → Vercel:** 바뀐 글을 수집해 인덱스를 갱신하고, 실제 변경이 있을 때 커밋과 재배포가 이어집니다.
+- **GitHub Actions → develop → Vercel:** 후보 인덱스를 자동 평가한 뒤 커밋합니다. 준비된 운영 빌드의 지문과 화면을 확인한 후 같은 배포 ID를 승격합니다.
 
 대화 기록은 브라우저의 `sessionStorage`에 보관합니다. 서버에 대화 이력을 영구 저장하지 않으며, 답변 생성 시에는 최근 메시지를 모델 API로 보냅니다.
 
@@ -156,6 +156,7 @@ npm run typecheck
 npm run build
 # .env.local을 읽지 않고 NVIDIA 키도 비워 키워드 검색만 평가 (macOS/Linux)
 NVIDIA_API_KEY='' node --import tsx eval/retrieval.ts
+npm run rag:gate # 네트워크 자체를 차단한 고정 평가셋 검사
 ```
 
 ### PR 검사와 커버리지
@@ -166,7 +167,9 @@ NVIDIA_API_KEY='' node --import tsx eval/retrieval.ts
 
 `npm run eval:retrieval`은 `.env.local`의 `NVIDIA_API_KEY`가 있으면 질문을 임베딩해 하이브리드 검색을 평가하고, 없으면 키워드 검색만 평가합니다. `npm run eval:answers -- <model> [model...]`은 키가 필요하며 실제 답변을 생성합니다. 질문과 검색된 글이 제공자에게 전송되고 할당량을 쓰므로 PR CI에는 넣지 않았습니다.
 
-답변 아래 👍/👎 평가는 Upstash Redis에 90일 동안 저장됩니다. 저장되는 질문과 답변은 개인정보 마스킹을 거친 것이고 IP는 남기지 않습니다. `npm run feedback`은 모델별, 프롬프트 버전별 평가를 요약하고 👎 사례를 `eval/results/feedback-candidates.jsonl`로 내보냅니다. 검토해서 `expectedPostIds`를 채운 것만 `eval/questions.jsonl`에 옮깁니다. 평가셋에 이미 옮긴 후보는 다음 실행부터 빠지고, 후보 파일은 실행할 때마다 새로 쓰므로 채운 줄은 바로 옮깁니다. 관리자 화면(`/admin`)에서 승인한 건은 GitHub Actions `feedback` 워크플로가 매일 04:30 KST에 평가셋에 추가해 develop에 커밋합니다. 저장소 비밀값 `UPSTASH_REDIS_REST_URL`과 `UPSTASH_REDIS_REST_READONLY_TOKEN`(Upstash 읽기 전용 토큰)이 필요합니다.
+답변 아래 👍/👎 평가는 개인정보 마스킹 후 Upstash Redis에 90일 동안 저장합니다. 활성화된 `feedback` 워크플로는 매일 04:30 KST에 `npm run feedback:auto`를 실행합니다. 상태와 해시만 비공개 Redis에 180일 동안 저장하며 원문이나 자동 정답을 공개 Git에 쓰지 않습니다. 저장에 실패한 항목은 다음 실행에서 다시 처리합니다. 개인정보 의심 항목은 격리하고 출처가 없는 항목은 미분류로 둡니다. 👍도 정답으로 확정하지 않습니다.
+
+기존 `/admin`과 수동 `npm run feedback` 내보내기는 진단용으로 남아 있으며 자동화에서는 호출하지 않습니다. 고정 평가셋을 바꾸면 게이트가 실패합니다.
 
 ## 배포
 
@@ -187,19 +190,32 @@ Production에 아래 변수를 설정합니다. 도메인 값은 자신의 배�
 
 `EMBEDDING_MODEL`은 선택 사항입니다. 수집의 기본값은 `nvidia/nemotron-3.5-embed-1b`이며, 채팅은 인덱스에 기록된 모델로 질문을 임베딩합니다.
 
-연결된 프로젝트에서 프로덕션을 배포하는 명령은 다음과 같습니다.
-
-```bash
-vercel deploy --prod --yes
-```
-
-환경변수를 바꾸면 재배포해야 합니다. Preview에서 채팅을 시험하려면 해당 환경에도 변수를 설정합니다.
+운영 반영은 아래 자동화 경로를 사용합니다. 환경변수를 바꾸면 새 빌드가 필요합니다. `/api/release`는 commit, corpus, gold, 검색 설정의 지문만 공개합니다.
 
 ### GitHub 자동 수집
 
-Settings → Secrets and variables → Actions에 Secret `NVIDIA_API_KEY`를 등록합니다. Variable `EMBEDDING_MODEL`은 선택 사항입니다.
+Settings → Secrets and variables → Actions에 아래 값을 한 번 설정합니다. 운영 토큰은 저장소 환경설정으로만 전달합니다.
 
-`ingest`는 매일 예약 실행되며 Actions 탭에서 수동으로도 실행할 수 있습니다. 변경된 내용이 있으면 `data/index.json`을 커밋하고, Vercel Git 연동으로 배포에 반영합니다.
+| 구분 | 이름 | 용도 |
+| --- | --- | --- |
+| Secret | `NVIDIA_API_KEY` | 새 문서의 임베딩. 반복 게이트에는 사용하지 않음 |
+| Secret | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | 비공개 분류, 배포 intent와 잠금. 쓰기 토큰 필요 |
+| Secret | `VERCEL_TOKEN` | 기존 Vercel 프로젝트의 준비 배포와 승격, 복구 |
+| Secret | `VERCEL_AUTOMATION_BYPASS_SECRET` | 배포 보호를 켠 프로젝트의 자동 smoke 검사에 필요 |
+| Variable | `VERCEL_PROJECT_ID`, `VERCEL_TEAM_ID`, `RAG_GITHUB_REPO_ID` | 기존 프로젝트, 팀, GitHub 숫자 저장소 ID |
+| Variable | `RAG_PRODUCTION_DOMAIN` | `blog-agent-ruddy.vercel.app`처럼 프로토콜 없는 운영 도메인 |
+| Variable | `RAG_AUTOMATION_ENABLED` | 나머지 설정을 준비한 뒤 `true`로 활성화 |
+| Variable | `EMBEDDING_MODEL` | 선택. 현재 baseline과 다른 모델은 자동 승격 보류 |
+
+`vercel.json`은 Git 자동 배포를 끕니다. 따라서 활성화 준비 없이 이 변경만 병합하면 이후 Git push가 운영에 자동 반영되지 않습니다. 기존 서비스는 유지됩니다. Vercel Git 연동과 운영 브랜치 `develop`은 유지하고 시스템 환경변수 노출을 켜야 배포 commit을 검증할 수 있습니다. Actions의 `develop` 직접 쓰기를 허용해야 수집 결과를 커밋할 수 있습니다. 예약 워크플로 파일은 GitHub 기본 브랜치에도 있어야 실행됩니다.
+
+활성화 후 `ingest`는 매일 04:00 KST에 후보를 평가한 뒤 갱신합니다. `RAG publish`는 develop CI 통과나 수집의 명시적 dispatch로 시작하고 전체 검증을 실행합니다. 준비된 production 빌드를 두 번 검사하고 승격 intent를 저장한 다음 같은 ID를 승격합니다. 최대 세 번의 검사에서 연속 두 번 성공해야 정상 배포로 확정합니다. `RAG reconcile`은 15분마다 상태를 대조하고 배포 후 장애를 확인하면 직전 정상 배포로 사건당 한 번 복구를 요청합니다. 모든 운영 쓰기는 같은 concurrency 그룹과 Redis 잠금을 사용합니다. GitHub pending 작업이 교체돼도 다음 수집 실행이 현재 develop 배포를 다시 요청합니다.
+
+토큰 누락, 평가 실패, 불명확한 API 응답은 성공으로 처리하지 않습니다. 불명확한 승격은 실제 alias로 확인하며 요청을 반복하지 않습니다. 최초 도입 시 현재 운영 배포에 `/api/release`가 없으면 기존 `/embed`와 `/widget.js`를 두 번 확인한 배포를 복구 대상으로 기록합니다. 이는 AI 답변 품질 검증을 뜻하지 않습니다. 생성 결과를 찾지 못한 경우나 외부에서 alias를 바꾼 경우는 자동화를 보류합니다. 비공개 Redis의 `auto:release:<projectId>:state`와 `:creation`을 확인해야 하며, 원인을 모른 채 상태를 삭제해 재요청하면 안 됩니다.
+
+현재 자동 게이트는 키워드 검색의 알려진 정답 적중과 순위 회귀, 인덱스 무결성을 검사합니다. 현재 기준 적중률은 97.3%입니다. 하이브리드 검색이나 생성 답변의 품질을 보증하지 않습니다. 실행 코드, 의존성, 워크플로 전체의 설치 지문도 고정하므로 콘텐츠 외 변경은 `unknown`으로 보류합니다. 새 벡터 누락도 실패합니다. Orama, AST, Kiwi 실험과 캐시 기반 하이브리드 게이트는 후속 범위입니다. 새 유료 서비스는 추가하지 않았지만 기존 모델 호출과 호스팅, Actions 및 Redis의 무료 한도는 사용량에 따라 소진될 수 있습니다.
+
+설계와 검증 기록은 [구현 보고서](docs/superpowers/specs/free-rag-pipeline/implementation-report.md)에 있습니다.
 
 ### 티스토리 연결
 

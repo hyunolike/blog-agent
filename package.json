@@ -16,6 +16,10 @@
     "eval:retrieval": "tsx --env-file-if-exists=.env.local eval/retrieval.ts",
     "eval:answers": "tsx --env-file-if-exists=.env.local eval/answers.ts",
     "feedback": "tsx --env-file-if-exists=.env.local eval/feedback.ts",
+    "feedback:auto": "node --import tsx eval/feedback-auto.ts",
+    "rag:gate": "node --require ./scripts/rag/offline.cjs --import tsx eval/auto-gate.ts",
+    "rag:publish": "node --import tsx scripts/rag/publish.ts",
+    "rag:reconcile": "node --import tsx scripts/rag/reconcile.ts",
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {

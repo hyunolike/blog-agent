@@ -1,0 +1,58 @@
+Use case: infographic-diagram.
+Create ONE polished landscape 16:10 high-resolution Korean software architecture infographic for the blog-agent free RAG improvement DESIGN. This is a proposed architecture, not a claim of implementation. It must look like an adorable premium 3D miniature workshop / clay diorama, with informative readable architecture and recognizable technology logos.
+
+VISUAL:
+Warm ivory background, rounded porcelain/clay platforms, mint, lavender, peach and pale sky-blue. Soft studio light, ambient occlusion, small glossy details, cute friendly document blocks and a small smiling robot assistant. Elegant spacious grid, very clear directional pipes/arrows. Isometric objects but all text labels face the viewer and are flat and sharp, modern Korean sans-serif. Large title, short labels, generous whitespace. Make tech logos small enamel badges on each module. Avoid dark background, photoreal humans, clutter, huge text paragraphs, fake charts or performance scores.
+
+TITLE exact Korean:
+"블로그 AI, 무료로 더 똑똑하게"
+Subtitle:
+"평가부터 만들고, 검증한 변경만 적용하는 RAG 설계안"
+Small status pill:
+"설계안 · 구현 전 보완 예정"
+
+LEGEND prominently at upper right:
+Mint solid outline and pill "현재 구성"
+Lavender dashed outline and pill "도입 후보"
+Amber small pill "오프라인 실험"
+Do not imply candidates are already deployed.
+
+COMPOSITION:
+Three horizontal bands connected with clear one-way arrows. Each band has a small numbered round marker and a Korean lane label. Keep the middle runtime lane distinct from the offline evaluation lane.
+BAND 1 "01 문서를 준비해요" flowing left to right:
+1) A cute orange Tistory blog house / document pile, authentic orange Tistory T logo. Labels "Tistory", "블로그 글".
+2) A washing/filtering document machine, labels "Cheerio + Turndown", "본문 추출 · Markdown". Solid mint CURRENT badge. Use textual brand badges if official icon is unfamiliar.
+3) A lavender dashed optional document slicing workshop with intact code blocks and tiny table tiles. Labels "remark", "제목·코드·표를 살린 청킹". Small dashed "도입 후보". remark wordmark is sufficient; no invented official logo.
+4) A rounded transparent file archive, labels "JSON 인덱스", "원문·청크·벡터". Solid mint existing archive with a small adjacent lavender dashed capsule "스냅샷 + 해시". This snapshot is proposed. The diagram must not depict a separate vector database.
+
+BAND 2 "02 근거를 찾아 답해요" flowing left to right:
+1) Tiny user question speech bubble "질문".
+2) Two visibly parallel small search modules that reunite:
+   upper "키워드 검색" with solid "BM25" and lavender dashed "Orama 후보" wordmark badge.
+   lower "벡터 검색" with "정확 코사인" (existing, mint).
+3) A small merging junction "RRF", sublabel "글별 다양성 · 현재 글".
+4) Cute chat browser terminal labelled "출처 있는 답변", with unmistakable Next.js black N circle, blue TypeScript TS square, green NVIDIA eye logo badges. Small caption "기존 모델 연결 유지". Show a tiny [1] citation card with a link icon. Do not put a FREE or zero-cost badge on NVIDIA or the model-generation module.
+
+BAND 3 "03 비용 없이 반복 검증해요" lower large pastel evaluation laboratory:
+A proposed lavender dashed "고정 스냅샷" archive feeds a two-compartment evaluation workbench:
+ LEFT compartment: Python official blue/yellow intertwined-snake logo and wordmark "ir-measures"; Korean caption "검색 순위 평가"; short metrics "Recall · MRR · nDCG".
+ RIGHT compartment: "promptfoo" wordmark, small TS logo; Korean caption "저장 답변 회귀 검사"; secondary caption "당시 근거와 함께 재생".
+A prominent small unplugged-network icon and label on the offline lab: "외부 API 호출 없이 재계산".
+Next to it a small amber SIDE module, dashed and smaller: Python logo + "Kiwi", label "한국어 분석 비교", pill "오프라인 실험". This is an optional experiment, not part of deployed runtime.
+The evaluation workbench -> warm peach human approval checkpoint with small shield/checklist "사람 검토" -> GitHub Octocat / GitHub Actions badge "통과한 변경만 승인" -> Vercel black triangle logo with label "Vercel 배포".
+A neat return arrow from the approved deployment to the runtime band conveys gradual promotion. The current deployment platform exists but proposed promotion gate is lavender/dashed. Do not draw automatic unreviewed deployment on any path.
+Small feedback loop arrow from the runtime answer back toward the fixed-snapshot archive labelled "검수한 실패 사례". Be clear these are reviewed/masked, not raw private user data.
+
+BOTTOM FOOTNOTE readable in two short lines:
+"무료 범위: 전처리·검색 개선과 저장 자료 회귀 평가"
+"답변 생성의 추론 비용은 별도 · 새 검색 방식은 비교 후 채택"
+
+ACCURACY CONSTRAINTS:
+Free refers to added tooling and offline replay evaluation, not unlimited free hosted LLM generation.
+Existing extraction, JSON index, exact cosine, RRF and current chat runtime are CURRENT.
+remark, Orama, snapshot/evaluation tooling are DESIGN CANDIDATES, visibly marked.
+Kiwi is OPTIONAL OFFLINE only.
+No Qdrant, Elasticsearch, LangChain, paid reranker, hosted judge, GPU server or new DB.
+Do not claim code implemented, tests passed or quality improved. No fabricated percentages or benchmarks.
+Use real recognizable logos for Tistory, Next.js, TypeScript, Python, GitHub, Vercel, NVIDIA; clean named wordmarks for Cheerio, Turndown, remark, Orama, ir-measures, promptfoo, Kiwi if actual logo isn't known.
+Render all Korean correctly and prioritize semantic layout over decorative objects.

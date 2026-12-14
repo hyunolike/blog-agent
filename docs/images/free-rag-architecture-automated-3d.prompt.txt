@@ -1,0 +1,32 @@
+Use case: infographic-diagram. EDIT the supplied architecture illustration. Keep its adorable isometric clay miniature style, ivory background, pastel mint/lavender/peach palette, sharp Korean typography, all existing recognizable tech logos, and the first two document-preparation and runtime-search lanes essentially unchanged. The image is a DESIGN PROPOSAL and has not been implemented.
+Main requested change: remove ALL mandatory human review/approval in the operational pipeline. Show automatic tests, automatic hold on uncertainty, automatic promotion on pass, and automatic rollback after a detected deployment fault. This is NOT a depiction of AI rewriting code or inventing its own gold answers.
+
+Preserve title "블로그 AI, 무료로 더 똑똑하게".
+Change subtitle to exact "사람 검토 없이, 자동으로 검증하고 반영하는 설계".
+Change status pill to "자동화 설계안 · 아직 미구현".
+Keep legend CURRENT mint, CANDIDATE lavender dashed, OFFLINE EXPERIMENT amber.
+
+Keep lanes 01 and 02 with Tistory, Cheerio + Turndown, remark candidate, JSON index and snapshot+hash; parallel BM25/Orama candidate and exact cosine -> RRF -> cited answer with Next.js, TypeScript, NVIDIA logos. Existing hosted model connection remains. Do not mark model generation free.
+
+Rework the lower half and expand canvas downward if necessary to keep all text readable. Use FOUR clear lanes total with uncluttered connected arrows:
+LANE03 exact label "03 비용 없이 자동 평가해요":
+- A proposed fixed snapshot archive "고정 스냅샷".
+- A locked small separate archive "고정 회귀 기준", caption "자동 변경 없음"; it points INTO evaluation, not receiving AI-generated labels.
+- Main offline evaluation lab with official Python logo + "ir-measures" and TS logo + "promptfoo", captions "검색 회귀 검사" and "저장 답변 검사". A no-network icon with text "반복 평가 중 외부 모델 호출 0회".
+- Optional amber SIDE experiment "Kiwi", caption "한국어 분석 실험". It is NOT a mandatory serial gate.
+- From runtime answer, a side feedback arrow "피드백 자동 분류" leads to a small locked private capsule "비공개 실험 데이터". Small note "AI 추정은 정답셋에 미편입". This feeds diagnostics only, never changes the fixed regression labels.
+LANE04 exact label "04 자동 반영하고 복구해요":
+- Main proposed purple dashed chain from evaluation: robot/checklist "자동 게이트" -> "준비 배포" -> "smoke 검사" -> official Vercel triangle "자동 승격".
+- Show official GitHub Octocat / GitHub Actions logo badge spanning this automation chain.
+- Green pass arrow labelled "필수 검사 모두 통과" to promotion.
+- Branch from gate and smoke on non-pass to amber capsule "실패·불확실 → 보류", sublabel "기존 버전 유지".
+- After promotion draw a small monitoring eye "배포 후 확인"; red-coral fallback arrow to a previous version module labelled "이상 감지 → 자동 롤백".
+- A return arrow from promoted Vercel to runtime conveys deployment of the same tested build.
+- No button or node labelled "사람 검토", "관리자 승인", "승인 대기", or "사람 승인" should remain. Decorative existing user character represents a chatbot visitor only and is fine.
+- Automation stages use purple dashed boundaries to convey proposed capability. Existing Vercel platform can remain mint, but new automatic release controls are proposed.
+
+Bottom concise footer exact:
+"새 라이브러리·회귀 평가의 추가 API 비용 0원 · 기존 답변 생성 비용은 별도"
+"검사 불확실 시 자동 보류 · 의미적 정확성 전체를 보증하는 설계는 아님"
+
+Avoid: false claims of implementation/test success, fictional benchmark percentages, automatic gold-label promotion, deployed paid judge, new vector DB, a live LLM in the offline replay loop, an unreviewed code-writing agent. Preserve logo clarity. Cute toy robots can operate the automatic gates. Keep typography large and correctly spelled. Redesign lower layout cleanly rather than squeezing tiny labels into the original small space.
