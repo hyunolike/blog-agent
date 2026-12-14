@@ -57,5 +57,5 @@
 - actionlint와 git diff --check 통과. 실제 production 빌드의 로컬 HTTP smoke에서 metadata/embed/widget 200, 관리자 미설정 API 404 확인.
 - 전체 브랜치 독립 검토 1회 수행. 복구 대기 고착, 준비 배포 정리, 신규 벡터 누락, 관리자 API smoke, 자식 프로세스 격리, 콘텐츠 외 코드 허용 문제를 수정하고 재현 테스트를 추가했다. 독립 재검토는 수행하지 않았다.
 - 범위 결정: 설치 소스/의존성/workflow를 codeHash로 동결하고, 로컬 judge가 없는 모든 피드백은 unlabelled 또는 quarantined로 둔다. 약한 신호도 gold로 이동하지 않는다.
-- Linux CI의 실제 network namespace 및 Vercel 외부 반영 E2E는 로컬에서 실행하지 않았다. GitHub에 VERCEL_TOKEN과 Redis 쓰기 토큰 및 식별 변수가 없어 비활성 상태다.
+- GitHub CI 49226280416에서 실제 Linux network namespace와 모든 검사가 통과했다. Vercel 외부 반영 E2E는 실행하지 않았다. GitHub에 VERCEL_TOKEN과 Redis 쓰기 토큰 및 식별 변수가 없어 비활성 상태다.
 - 정상 준비 배포의 실패 기록은 alias와 승격 상태 확인 뒤 비공개 보관하며, 결과를 찾을 수 없는 생성/승격은 임의 재전송하지 않는다.

@@ -45,7 +45,7 @@
 - 로컬 production 서버: `/api/release` 200, `/embed` 200, `/widget.js` 200, 관리자 미설정 `/api/admin/reviews` 404.
 - release route 추적 산출물에 index, gold, 설정 소스 포함. 환경파일 포함 없음. 전체 프로젝트가 추적되던 첫 빌드 경고를 수정했다.
 
-실제 Vercel 생성/승격/복구와 GitHub Actions의 Linux network namespace는 이 로컬 세션에서 실행하지 않았다. 외부 API 동작은 모의 adapter와 장애 상태 전이 테스트로 검증한 범위다. 운영 토큰을 설정한 뒤 실제 환경에서 최초 end-to-end 확인이 필요하다.
+[GitHub Ubuntu CI](https://github.com/hyunolike/blog-agent/actions/runs/49226280416)에서도 커버리지, 키워드 평가, 커널 network namespace의 고정 게이트, 타입 검사와 빌드가 모두 통과했다. 실제 Vercel 생성/승격/복구는 실행하지 않았다. 외부 API 동작은 모의 adapter와 장애 상태 전이 테스트로 검증한 범위다. 운영 토큰을 설정한 뒤 실제 환경에서 최초 end-to-end 확인이 필요하다.
 
 ## 운영 전제와 남은 범위
 
