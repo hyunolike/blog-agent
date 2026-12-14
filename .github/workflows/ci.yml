@@ -43,5 +43,8 @@ jobs:
         run: node --import tsx eval/retrieval.ts
         env:
           NVIDIA_API_KEY: ""
+      - name: Frozen gold and corpus gate (network disabled)
+        # 커널 network namespace는 자식 프로세스에도 상속된다.
+        run: sudo unshare --net -- "$(command -v node)" --require ./scripts/rag/offline.cjs --import tsx eval/auto-gate.ts
       - run: npm run typecheck
       - run: npm run build

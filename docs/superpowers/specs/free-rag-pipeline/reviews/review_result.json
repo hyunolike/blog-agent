@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-14",
+  "mode": "uninterrupted",
+  "targetSha256": "e61fdbb3777a0176c40bd399d0675be866e067d73231a5b51dc1e39c440aa65a",
+  "reviewStatus": "completed",
+  "implementationReadiness": "not_ready",
+  "stagesCompleted": [
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "reviewersCompleted": 10,
+  "reviewersFailed": 0,
+  "rawFindings": {
+    "blocker": 0,
+    "major": 18,
+    "nit": 1
+  },
+  "consolidatedActions": {
+    "major": 10,
+    "nit": 1
+  },
+  "traceability": {
+    "S6-C1": [
+      "A03"
+    ],
+    "S6-C2": [
+      "A02"
+    ],
+    "S7-D1": [
+      "A01"
+    ],
+    "S7-D2": [
+      "A05"
+    ],
+    "S7-D3": [
+      "A04"
+    ],
+    "S7-T1": [
+      "A03"
+    ],
+    "S7-T2": [
+      "N01"
+    ],
+    "S9-R1": [
+      "A01"
+    ],
+    "S9-R2": [
+      "A02"
+    ],
+    "S9-R3": [
+      "A06"
+    ],
+    "S9-R4": [
+      "A08"
+    ],
+    "S9-R5": [
+      "A09"
+    ],
+    "S9-R6": [
+      "A05",
+      "A10"
+    ],
+    "S9-B1": [
+      "A08"
+    ],
+    "S9-B2": [
+      "A06"
+    ],
+    "S9-B3": [
+      "A01"
+    ],
+    "S9-B4": [
+      "A07"
+    ],
+    "S9-B5": [
+      "A08"
+    ],
+    "S9-T1": [
+      "A02"
+    ]
+  },
+  "fixesApplied": false,
+  "testsRun": false,
+  "externalClaimsIndependentlyVerified": false,
+  "targetUnchanged": true
+}

@@ -1,0 +1,54 @@
+name: RAG publish
+on:
+  workflow_run:
+    workflows: [CI]
+    branches: [develop]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: blog-agent-production-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: >-
+      vars.RAG_AUTOMATION_ENABLED == 'true' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/develop') ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'develop' &&
+      github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      # 봇 push와 workflow_dispatch에도 전체 검증을 실행한다.
+      - run: npm test
+      - run: npm run typecheck
+      - name: Gate in isolated network namespace
+        run: sudo unshare --net -- "$(command -v node)" --require ./scripts/rag/offline.cjs --import tsx eval/auto-gate.ts
+      - run: npm run build
+      - name: Stage, verify, promote the same production build
+        run: npm run rag:publish
+        env:
+          RAG_EXPECTED_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          GH_TOKEN: ${{ github.token }}
+          RAG_AUTOMATION_ENABLED: ${{ vars.RAG_AUTOMATION_ENABLED }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
+          RAG_GITHUB_REPO_ID: ${{ vars.RAG_GITHUB_REPO_ID }}
+          RAG_PRODUCTION_DOMAIN: ${{ vars.RAG_PRODUCTION_DOMAIN }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
+          UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}

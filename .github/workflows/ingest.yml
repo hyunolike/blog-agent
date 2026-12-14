@@ -1,45 +1,47 @@
 name: ingest
-
 on:
   schedule:
-    - cron: "0 19 * * *" # 매일 04:00 KST
+    - cron: "0 19 * * *"
   workflow_dispatch:
-
 permissions:
   contents: write
-
+  actions: write
 concurrency:
-  group: ingest
+  group: blog-agent-production-publish
   cancel-in-progress: false
-
 jobs:
   ingest:
+    if: vars.RAG_AUTOMATION_ENABLED == 'true' && (github.event_name == 'schedule' || github.ref == 'refs/heads/develop')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: develop
+          persist-credentials: true
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
       - id: ingest
         run: npm run ingest
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           EMBEDDING_MODEL: ${{ vars.EMBEDDING_MODEL }}
-      - name: 검색 품질 평가 (경고만, 배포는 막지 않음)
-        if: steps.ingest.outputs.changed == 'true'
-        continue-on-error: true
-        run: npm run eval:retrieval
+      - name: Gate candidate before committing
+        run: sudo unshare --net -- "$(command -v node)" --require ./scripts/rag/offline.cjs --import tsx eval/auto-gate.ts
+      - name: Commit validated index and explicitly request publisher
         env:
-          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
-          EMBEDDING_MODEL: ${{ vars.EMBEDDING_MODEL }}
-      - name: 인덱스 커밋
-        if: steps.ingest.outputs.changed == 'true'
+          GH_TOKEN: ${{ github.token }}
+          CHANGED: ${{ steps.ingest.outputs.changed }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/index.json
-          git commit -m "chore: 블로그 인덱스 갱신"
-          git push
+          if [ "$CHANGED" = "true" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/index.json
+            git commit -m "chore: 자동 게이트를 통과한 인덱스 갱신"
+            git push origin HEAD:develop
+          fi
+          # GITHUB_TOKEN push는 CI를 트리거하지 않는다. no-change 재실행도 누락된 배포를 회수한다.
+          gh workflow run rag-publish.yml --ref develop

@@ -1,0 +1,37 @@
+name: RAG reconcile
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: blog-agent-production-publish
+  cancel-in-progress: false
+jobs:
+  reconcile:
+    if: vars.RAG_AUTOMATION_ENABLED == 'true' && (github.event_name == 'schedule' || github.ref == 'refs/heads/develop')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: develop
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Reconcile persisted intent and monitor production
+        run: npm run rag:reconcile
+        env:
+          RAG_AUTOMATION_ENABLED: ${{ vars.RAG_AUTOMATION_ENABLED }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
+          RAG_GITHUB_REPO_ID: ${{ vars.RAG_GITHUB_REPO_ID }}
+          RAG_PRODUCTION_DOMAIN: ${{ vars.RAG_PRODUCTION_DOMAIN }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
+          UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}

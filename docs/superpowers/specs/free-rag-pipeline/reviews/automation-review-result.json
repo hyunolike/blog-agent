@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-14",
+  "scope": "targeted Stage7 automation policy",
+  "reviewersCompleted": 3,
+  "initialTargetSha256": "b87e05144fc8db4a55476fa1c3c7d2ebab9427e160e999d63d58cb5cb2f71bac",
+  "currentDraftSha256": "79a713faccc96a593271ba00df9c7d08b9f496e7ff17c9469748da1aaf4f27a8",
+  "findings": [
+    "AUTO-D1",
+    "AUTO-D2",
+    "AUTO-T1"
+  ],
+  "documentRevisionsApplied": true,
+  "independentReauditRun": false,
+  "implementationReady": false,
+  "productionChanges": false,
+  "image": "docs/images/free-rag-architecture-automated-3d.png"
+}

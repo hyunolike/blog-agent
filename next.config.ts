@@ -10,6 +10,7 @@ const adminHeaders = [
 
 const config: NextConfig = {
   outputFileTracingIncludes: {
+    "/api/release": ["./data/index.json", "./eval/questions.jsonl", "./lib/retrieval.ts", "./lib/tokenize.ts", "./lib/prompt.ts", "./ingest/chunk.ts", "./ingest/extract.ts", "./ingest/projects.ts", "./lib/env.ts"],
     "/api/chat": ["./data/index.json"],
     // 검토 화면은 글 제목과, 이미 평가셋에 옮긴 ID를 배포된 파일에서 읽는다
     "/admin": ["./data/index.json", "./eval/questions.jsonl"],

@@ -6,6 +6,8 @@ import { createProvider } from "@/lib/provider";
 import type { BlogIndex } from "@/lib/types";
 import { buildIndex, sameContent } from "./build";
 import { PROJECTS } from "./projects";
+import { evaluateGate, type Baseline } from "@/lib/rag-gate";
+import { gateKind } from "@/lib/release-policy";
 
 const INDEX_PATH = "data/index.json";
 const USER_AGENT = "blog-agent (+https://github.com/hyunolike/blog-agent)";
@@ -37,6 +39,9 @@ async function main() {
 
   const changed = !sameContent(prev, next);
   if (changed) {
+    const baseline = JSON.parse(readFileSync("eval/manifests/gold-baseline.json", "utf8")) as Baseline;
+    const report = evaluateGate(`${JSON.stringify(next)}\n`, readFileSync("eval/questions.jsonl", "utf8"), baseline, gateKind(baseline));
+    if (report.status !== "pass") throw new Error(`candidate held: ${JSON.stringify(report)}`);
     mkdirSync("data", { recursive: true });
     writeFileSync(INDEX_PATH, `${JSON.stringify(next)}\n`);
   }

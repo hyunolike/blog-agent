@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-14",
+  "mode": "uninterrupted",
+  "target": "/Volumes/T9/Projects/orca/blog-agent/docs/superpowers/specs/free-rag-pipeline/design_draft.md",
+  "targetSha256": "e61fdbb3777a0176c40bd399d0675be866e067d73231a5b51dc1e39c440aa65a",
+  "featureRange": [
+    1,
+    235
+  ],
+  "detailedRange": [
+    236,
+    273
+  ],
+  "context": [
+    "/Volumes/T9/Projects/orca/blog-agent/README.md",
+    "/Volumes/T9/Projects/orca/blog-agent/package.json",
+    "/Volumes/T9/Projects/orca/blog-agent/lib/retrieval.ts",
+    "/Volumes/T9/Projects/orca/blog-agent/lib/tokenize.ts",
+    "/Volumes/T9/Projects/orca/blog-agent/lib/index-store.ts",
+    "/Volumes/T9/Projects/orca/blog-agent/lib/types.ts",
+    "/Volumes/T9/Projects/orca/blog-agent/lib/env.ts",
+    "/Volumes/T9/Projects/orca/blog-agent/lib/provider.ts",
+    "/Volumes/T9/Projects/orca/blog-agent/lib/chat-handler.ts",
+    "/Volumes/T9/Projects/orca/blog-agent/lib/prompt.ts",
+    "/Volumes/T9/Projects/orca/blog-agent/lib/pii.ts",
+    "/Volumes/T9/Projects/orca/blog-agent/lib/feedback.ts",
+    "/Volumes/T9/Projects/orca/blog-agent/eval/load.ts",
+    "/Volumes/T9/Projects/orca/blog-agent/eval/retrieval.ts",
+    "/Volumes/T9/Projects/orca/blog-agent/eval/answers.ts",
+    "/Volumes/T9/Projects/orca/blog-agent/eval/feedback.ts",
+    "/Volumes/T9/Projects/orca/blog-agent/ingest/build.ts",
+    "/Volumes/T9/Projects/orca/blog-agent/ingest/run.ts",
+    "/Volumes/T9/Projects/orca/blog-agent/ingest/chunk.ts",
+    "/Volumes/T9/Projects/orca/blog-agent/ingest/extract.ts",
+    "/Volumes/T9/Projects/orca/blog-agent/.github/workflows/ci.yml",
+    "/Volumes/T9/Projects/orca/blog-agent/.github/workflows/ingest.yml",
+    "/Volumes/T9/Projects/orca/blog-agent/.github/workflows/feedback.yml",
+    "/Volumes/T9/Projects/orca/blog-agent/docs/superpowers/specs/2026-09-29-blog-chat-agent-design.md",
+    "/Volumes/T9/Projects/orca/blog-agent/docs/superpowers/plans/2026-09-29-blog-chat-agent.md"
+  ],
+  "externalContext": "excluded; URLs remain references, external claims not independently verified in this review",
+  "isolation": "native fork_turns=none; filesystem and host instruction exclusion not verified",
+  "stages": [
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "productionEdits": false
+}
